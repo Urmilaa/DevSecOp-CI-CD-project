@@ -79,7 +79,7 @@ module "eks" {
   ###################################
 
   cluster_name    = var.cluster_name
-  cluster_version = "1.34"
+  cluster_version = "1.37"
 
   ###################################
   # Networking
