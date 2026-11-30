@@ -108,9 +108,7 @@ pipeline {
 
                         echo "===== Terraform Plan ====="
 
-                        terraform plan \
-                            -input=false \
-                            -out=tfplan
+                        terraform plan -input=false -lock-timeout=5m -out=tfplan
 
                         echo "===== Terraform Plan Details ====="
 
@@ -170,9 +168,7 @@ pipeline {
 
                         echo "===== Terraform Apply ====="
 
-                        terraform apply \
-                            -input=false \
-                            tfplan
+                        terraform apply -input=false -lock-timeout=5m -auto-approve tfplan
                     '''
                 }
             }
