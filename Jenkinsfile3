@@ -1,0 +1,120 @@
+
+pipeline {
+    agent any
+
+    environment {
+        AWS_REGION  = 'us-east-1'
+        CLUSTER_NAME = 'demo-eks-cluster'
+        TF_DIR = '/var/lib/jenkins/workspace/Jenkins-tf-EKS-Integration/terraform'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo '===== Checkout Terraform Repository ====='
+                checkout scm
+            }
+        }
+
+        stage('Verify Environment') {
+            steps {
+                sh '''
+                    echo "===== Verify AWS Identity ====="
+                    aws sts get-caller-identity
+
+                    echo "===== Terraform Version ====="
+                    terraform version
+
+                    echo "===== AWS Region ====="
+                    echo $AWS_REGION
+                '''
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh '''
+                        terraform init -input=false -reconfigure
+                    '''
+                }
+            }
+        }
+
+        stage('Terraform Validate') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh '''
+                        terraform validate
+                    '''
+                }
+            }
+        }
+
+        stage('Terraform Destroy Plan') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh '''
+                        echo "===== Terraform Destroy Plan ====="
+
+                        terraform plan \
+                          -destroy \
+                          -input=false \
+                          -out=tf-destroy.tfplan
+                    '''
+                }
+            }
+        }
+
+        stage('Approval Before Destroy') {
+            steps {
+                input message: 'Are you sure you want to destroy the EKS infrastructure?',
+                      ok: 'Destroy EKS Infrastructure'
+            }
+        }
+
+        stage('Terraform Destroy') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh '''
+                        echo "===== Destroying EKS Infrastructure ====="
+
+                        terraform apply \
+                          -input=false \
+                          -auto-approve \
+                          tf-destroy.tfplan
+                    '''
+                }
+            }
+        }
+
+        stage('Verify Destruction') {
+            steps {
+                sh '''
+                    echo "===== Verify EKS Cluster Deletion ====="
+
+                    aws eks describe-cluster \
+                      --name $CLUSTER_NAME \
+                      --region $AWS_REGION \
+                      --query "cluster.status" \
+                      --output text || true
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'EKS infrastructure destroyed successfully!'
+        }
+
+        failure {
+            echo 'Terraform destroy pipeline failed. Check Jenkins console logs.'
+        }
+
+        always {
+            echo '===== Terraform Destroy Pipeline Completed ====='
+        }
+    }
+}
