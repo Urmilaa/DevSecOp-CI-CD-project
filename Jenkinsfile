@@ -199,6 +199,8 @@ pipeline {
                         --name "$CLUSTER_NAME" \
                         --kubeconfig "$KUBECONFIG"
 
+                    chmod 600 $HOME/.kube/config
+
                     echo "===== Current Context ====="
 
                     kubectl config current-context
