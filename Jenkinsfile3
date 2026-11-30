@@ -5,7 +5,7 @@ pipeline {
     environment {
         AWS_REGION  = 'us-east-1'
         CLUSTER_NAME = 'demo-eks-cluster'
-        TF_DIR = '/var/lib/jenkins/workspace/Jenkins-tf-EKS-Integration/terraform'
+        /*TF_DIR = '/var/lib/jenkins/workspace/Jenkins-tf-EKS-Integration/terraform'*/
     }
 
     stages {
@@ -48,7 +48,7 @@ pipeline {
 
         stage('Terraform Validate') {
             steps {
-                dir("${TF_DIR}") {
+                dir('terraform') {
                     sh '''
                         terraform validate
                     '''
@@ -58,7 +58,7 @@ pipeline {
 
         stage('Terraform Destroy Plan') {
             steps {
-                dir("${TF_DIR}") {
+                dir('terraform') {
                     sh '''
                         echo "===== Terraform Destroy Plan ====="
 
@@ -80,7 +80,7 @@ pipeline {
 
         stage('Terraform Destroy') {
             steps {
-                dir("${TF_DIR}") {
+                dir('terraform') {
                     sh '''
                         echo "===== Destroying EKS Infrastructure ====="
 
