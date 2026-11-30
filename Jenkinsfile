@@ -61,7 +61,7 @@ pipeline {
         // 3. TERRAFORM INIT
         // ==========================================
 
-         stage('Terraform Init') {
+   /*      stage('Terraform Init') {
             steps {
                 dir('terraform') {
                     sh '''
@@ -76,7 +76,7 @@ pipeline {
                 }
             }
         }
-
+           */
         // ==========================================
         // 4. TERRAFORM VALIDATE
         // ==========================================
