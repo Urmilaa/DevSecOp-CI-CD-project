@@ -12,8 +12,12 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo '===== Checkout Terraform Repository ====='
-                checkout scm
+                dir('terraform') {
+                    deleteDir()
+
+                    git branch: 'main',
+                        url: 'https://github.com/Urmilaa/DevSecOp-CI-CD-project.git'
+                }
             }
         }
 
