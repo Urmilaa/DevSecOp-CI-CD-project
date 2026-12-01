@@ -1,9 +1,9 @@
 pipeline {
     agent any
 
-    tools {
+   /* tools {
         nodejs "node"
-    }
+    } */
 
     environment {
         IMAGE_NAME   = "urmidevops/node-app-1.0"
